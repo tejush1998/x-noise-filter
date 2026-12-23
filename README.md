@@ -62,20 +62,17 @@ Pass a custom threshold to tune how aggressive it is:
 
 ## Real-feed accuracy
 
-Trained on 8,041 tweets labeled by `z-ai/glm-5.3-flash` (~35% noise, ~31 noisy tweets per 85-tweet batch). First 79 batches trained (71 train + 8 calibration for V11); latest 18 batches (1,490 tweets) held out for testing.
+Trained on 8,041 tweets labeled by `z-ai/glm-5.3-flash` (~35% noise, ~31 noisy tweets per 85-tweet batch). First 79 batches trained (71 train + 8 calibration); latest 18 batches (1,490 tweets) held out for testing.
 
-| Version | What it used | Size | ROC-AUC | ≥90% prec | ≥85% prec | ≥80% prec (default) |
-|---|---|---:|---:|---|---|---|
-| V1 | TF-IDF + LogisticRegression | 168 KB | 0.8557 | 7.4 / 31 | 11.7 / 31 | 15.9 / 31 |
-| V6 | Pruned 6K TF-IDF Q4 + GBDT/MLP | 86.7 KB | 0.9072 | 14.2 / 31 | 20.5 / 31 | 22.9 / 31 |
-| V8-MINI | Folded-Q4 `potion-base-8M` + TF-IDF + LGBM/MLP | 320 KB | 0.9179 | 17.4 / 31 | 21.7 / 31 | 23.1 / 31 |
-| V11 | Q4 `ELECTRA-Small-13M` + `V8-MINI` | 4.8 MB* | 0.9194 | 17.2 / 31 | 22.0 / 31 | **24.6 / 31** |
+| Threshold | Precision | Noise caught (avg / 85) | Borderline drops (avg / 85) |
+|---|---:|---|---|
+| `0.81` | ≥90% | 17.2 / 31 | ~1.9 |
+| `0.67` | ≥85% | 22.0 / 31 | ~3.9 |
+| `0.55` (default) | ≥80% | **24.6 / 31** | ~6.2 |
 
-At the default threshold (`t=0.55`, ~80% precision), V11 averages **24.6 / 31** noisy tweets caught per 85 tweets across all 18 held-out batches (~6 borderline drops per batch). On the latest held-out 85-tweet batch (where GLM dropped 33 posts), it caught **29 / 33** while dropping 8 borderline posts GLM kept.
+On the latest held-out 85-tweet batch (where GLM dropped 33 posts), it caught **29 / 33** at the default threshold (`0.55`) while dropping 8 borderline posts GLM kept.
 
-\* The bundled `models/noise_filter.nfbin` replaces `V8-MINI` with a small 2-layer metadata MLP and keeps all 30,522 standard WordPiece tokens (5.68 MB gzipped) so the C binary stays dependency-free (`0.9228` AUC on the latest 10-batch calibration split).
-
-Keyword-based models (V1–V8) kept getting fooled by engagement bait packed with tech words like "open-source", "AI agent", or "DeepMind". Moving to a small 12-layer self-attention model (`google/electra-small-discriminator`) solved that by reading tone and sentence structure.
+Overall ROC-AUC is `0.9194` (`0.9228` on the latest 10-batch calibration split for the bundled `models/noise_filter.nfbin`). The bundled file uses Q4 `ELECTRA-Small-13M` (`google/electra-small-discriminator`) plus a 2-layer metadata MLP and keeps all 30,522 standard WordPiece tokens (5.68 MB gzipped) so the C binary stays dependency-free.
 
 ## Footprint and parity
 
@@ -87,33 +84,6 @@ Measured on an Apple M2 (8 GB RAM):
 - **Latency:** 0.56 s on 85 short rows; ~1.4 s per 85 real tweets (13.69 s across 823 tweets, including gunzip and load)
 - **Build:** `clang -O3 -framework Accelerate -lz` on macOS; plain `-lm -lz` on Linux (or `make USE_OPENBLAS=1`)
 - **C vs PyTorch parity** (823 unseen tweets): `0.9229` PyTorch AUC vs `0.9228` C AUC (median abs diff `0.000024`)
-
-## Retrain on your own feed
-
-The bundled weights reflect one reader's English-heavy AI and software feed. To train on your own SQLite database (`tweets`, `tweet_topics`, `topics`):
-
-```bash
-uv run --with torch --with transformers --with scikit-learn --with numpy \
-  python3 train.py --db path/to/feed.db --mode prod --out models/noise_filter.nfbin \
-  --save-eval-npz parity.npz
-
-uv run --with numpy --with scikit-learn \
-  python3 scripts/check_parity.py --db path/to/feed.db --npz parity.npz
-```
-
-### Input / output protocol
-
-Stdin takes one tab-separated row per tweet (escape `\`, `\t`, `\n` inside text):
-
-```text
-tweet_id	words	media_count	has_links	promoted	likes	retweets	replies	views	author_noise_rate	author_seen	escaped_text
-```
-
-Stdout writes:
-
-```text
-tweet_id	score	noise	form	electra_score
-```
 
 ## Credits
 
