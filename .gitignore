@@ -1,0 +1,10 @@
+noise-filter
+*.o
+*.db
+*.db-shm
+*.db-wal
+*.npz
+__pycache__/
+.venv/
+.DS_Store
+models/*_eval.nfbin

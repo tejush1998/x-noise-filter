@@ -1,0 +1,10 @@
+1	3	0	0	0	420	12	31	48000	0.35	0	holy fuck https://t.co/example1
+2	18	0	0	0	140	5	22	19000	0.35	0	the only way to grow on x is to connect more. if you are into tech or AI say hi
+3	27	1	1	0	890	180	44	112000	0.35	0	we benchmarked SQLite WAL vs Postgres for 10k req/s writes. p99 latency dropped from 42ms to 4.1ms because we removed one lock around the writer thread. https://t.co/example2
+4	22	0	1	0	610	95	18	74000	0.35	0	releasing ren v0.1: a stateful agent runtime written in Rust. each agent runs in its own isolated snapshot with deterministic replay. https://t.co/example3
+5	14	0	0	0	310	8	15	32000	0.35	0	LMAO that launch got dunked so hard. wild times
+6	26	0	1	0	205	40	12	28000	0.35	0	how our Q4 packing cut the model file from 52MB to 5.7MB without changing ranking quality: per-row symmetric scales with 99.9% outlier clipping.
+7	11	0	0	0	95	2	19	14000	0.35	0	good morning builders! what are you shipping this weekend?
+8	19	0	0	0	540	64	28	68000	0.35	0	if you want to make filthy money in 2027, forget startups. had dinner with friends at three big labs and learned one secret
+9	20	0	1	0	410	82	14	51000	0.35	0	CVE writeup: a missing bounds check in the header parser lets any unauthenticated client crash the worker process before TLS auth runs.
+10	15	0	0	0	180	22	9	25000	0.35	0	全网疯了！先收藏再看，半年会员全白嫖，扫码免费领取🚨🔥
