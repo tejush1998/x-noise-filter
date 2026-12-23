@@ -1,5 +1,5 @@
 /*
- * tweet-noise-filter: standalone C inference runner (NFB1 format)
+ * x-noise-filter: standalone C inference runner (NFB1 format)
  *
  * Self-contained inference engine for a Q4-quantized ELECTRA-Small-13M encoder
  * fused with a 2-layer metadata MLP. Uses streaming zlib decompression and a

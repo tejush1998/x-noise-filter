@@ -1,4 +1,4 @@
-# tweet-noise-filter
+# x-noise-filter
 
 A tiny local filter that keeps ads, engagement bait, memes, and empty chatter out of an X feed, running offline on a laptop with zero cloud calls.
 
